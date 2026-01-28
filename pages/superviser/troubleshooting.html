@@ -1,0 +1,2278 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#2c3e50">
+    <title>TPM PRO - عیب‌یابی</title>
+    <link rel="icon" href="icons/icon-192x192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <!-- افزودن سوپابیس -->
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <style>
+        /* استایل‌های اصلی با قابلیت‌های جدید */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Vazirmatn, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+            touch-action: manipulation;
+        }
+
+        html {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            height: -webkit-fill-available;
+            overflow: hidden;
+            background: #f8f9fa;
+            color: var(--dark);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            -webkit-overflow-scrolling: touch;
+            font-weight: 400;
+        }
+
+        :root {
+            --primary: #2c3e50;
+            --primary-light: #34495e;
+            --accent: #e74c3c;
+            --accent-light: #ff6b6b;
+            --secondary: #3498db;
+            --dark: #1a252f;
+            --light: #ecf0f1;
+            --gray: #95a5a6;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --electrical: #9b59b6;
+            --mechanical: #e67e22;
+            --pneumatic: #3498db;
+        }
+
+        /* نویگیشن */
+        .navbar {
+            background: var(--primary);
+            color: white;
+            padding: 0 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            width: 100%;
+            height: 60px;
+            flex-shrink: 0;
+        }
+
+        .nav-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            background: transparent;
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .logo-text {
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .login-time {
+            font-size: 11px;
+            opacity: 0.8;
+            color: #ecf0f1;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border: 2px solid rgba(255,255,255,0.2);
+            flex-shrink: 0;
+        }
+
+        /* محتوای اصلی */
+        .main-wrapper {
+            height: calc(100vh - 60px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 20px 15px;
+            width: 100%;
+        }
+
+        .header-card {
+            background: var(--secondary);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .login-info {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .login-info i {
+            font-size: 11px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+            width: 100%;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title i {
+            color: var(--accent);
+        }
+
+        /* دستگاه‌ها */
+        .machines-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .machine-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #eaeaea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-right: 4px solid var(--secondary);
+            width: 100%;
+        }
+
+        .machine-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .machine-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .machine-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .machine-type {
+            font-size: 12px;
+            color: var(--gray);
+            margin-top: 4px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .status-operational {
+            background: #e8f5e8;
+            color: var(--success);
+        }
+
+        .status-maintenance {
+            background: #fff8e1;
+            color: var(--warning);
+        }
+
+        .status-down {
+            background: #ffebee;
+            color: var(--danger);
+        }
+
+        .machine-metrics {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .metric {
+            text-align: center;
+            flex: 1;
+        }
+
+        .metric-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--gray);
+            margin-top: 2px;
+        }
+
+        .machine-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 12px;
+            min-height: 40px;
+            touch-action: manipulation;
+        }
+
+        .report-btn {
+            background: var(--accent);
+            color: white;
+        }
+
+        .report-btn:hover {
+            background: var(--accent-light);
+        }
+
+        .troubleshoot-btn {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .troubleshoot-btn:hover {
+            background: #2980b9;
+        }
+
+        /* سیستم عیب‌یابی هوشمند */
+        .troubleshooting-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #e9ecef;
+            width: 100%;
+        }
+
+        .troubleshooting-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            position: relative;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .troubleshooting-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: 0;
+            left: 0;
+            height: 3px;
+            background: #e0e0e0;
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .step-number {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .step.active .step-number {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 12px;
+            color: var(--gray);
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        /* دسته‌بندی عیب‌ها */
+        .category-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .category-tab {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            flex: 1;
+            min-width: 120px;
+            justify-content: center;
+            text-align: center;
+            touch-action: manipulation;
+        }
+
+        .category-tab.active {
+            border-color: var(--secondary);
+            background: var(--secondary);
+            color: white;
+        }
+
+        .category-tab.electrical {
+            border-color: var(--electrical);
+        }
+
+        .category-tab.mechanical {
+            border-color: var(--mechanical);
+        }
+
+        .category-tab.pneumatic {
+            border-color: var(--pneumatic);
+        }
+
+        .category-tab.electrical.active {
+            background: var(--electrical);
+        }
+
+        .category-tab.mechanical.active {
+            background: var(--mechanical);
+        }
+
+        .category-tab.pneumatic.active {
+            background: var(--pneumatic);
+        }
+
+        /* مشکلات */
+        .faults-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .fault-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #eaeaea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .fault-card:hover {
+            transform: translateX(-3px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .fault-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .fault-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--primary);
+            flex: 1;
+        }
+
+        .fault-category {
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .category-electrical {
+            background: #f3e8fd;
+            color: var(--electrical);
+        }
+
+        .category-mechanical {
+            background: #fef5e7;
+            color: var(--mechanical);
+        }
+
+        .category-pneumatic {
+            background: #e8f4fd;
+            color: var(--pneumatic);
+        }
+
+        .fault-code {
+            font-size: 11px;
+            color: var(--gray);
+            margin-bottom: 6px;
+        }
+
+        .fault-description {
+            font-size: 12px;
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        /* راه حل‌ها */
+        .solutions-container {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border: 1px solid #eaeaea;
+            width: 100%;
+        }
+
+        .solution-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-right: 4px solid var(--secondary);
+            width: 100%;
+        }
+
+        .solution-number {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: var(--secondary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 12px;
+            flex-shrink: 0;
+            font-size: 12px;
+        }
+
+        .solution-text {
+            flex: 1;
+            font-size: 13px;
+            line-height: 1.5;
+            color: var(--dark);
+        }
+
+        /* دکمه‌های اقدام */
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            min-height: 40px;
+            touch-action: manipulation;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: var(--dark);
+            border: 2px solid #e0e0e0;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        /* پاپاپ گزارش */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 15px;
+        }
+
+        .popup-content {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .popup-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray);
+            padding: 5px;
+            touch-action: manipulation;
+        }
+
+        .close-btn:hover {
+            color: var(--danger);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 14px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background: #f8f9fa;
+            -webkit-appearance: none;
+            touch-action: manipulation;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--secondary);
+            background: white;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .submit-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 14px;
+            touch-action: manipulation;
+        }
+
+        .submit-btn:hover {
+            background: var(--accent-light);
+        }
+
+        .cancel-btn {
+            flex: 1;
+            padding: 12px;
+            background: #f8f9fa;
+            color: var(--dark);
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            touch-action: manipulation;
+        }
+
+        .cancel-btn:hover {
+            background: #e9ecef;
+        }
+
+        /* استایل‌های جدید برای مدیریت گزارش‌ها */
+        .reports-section {
+            margin-top: 25px;
+        }
+
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .reports-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            font-size: 12px;
+        }
+
+        .reports-table th,
+        .reports-table td {
+            padding: 10px 12px;
+            text-align: right;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .reports-table th {
+            background: var(--primary-light);
+            color: white;
+            font-weight: 600;
+            font-size: 11px;
+        }
+
+        .reports-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .delete-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            touch-action: manipulation;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--gray);
+        }
+
+        .empty-state i {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #e0e0e0;
+        }
+
+        /* استایل‌های جدید برای نمایش نوع ایراد */
+        .issue-type-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .electrical-badge {
+            background: #f3e8fd;
+            color: #9b59b6;
+            border: 1px solid #9b59b6;
+        }
+
+        .technical-badge {
+            background: #fef5e7;
+            color: #e67e22;
+            border: 1px solid #e67e22;
+        }
+
+        .combined-badge {
+            background: #e8f4fd;
+            color: #3498db;
+            border: 1px solid #3498db;
+        }
+
+        /* هشدار */
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .alert-warning {
+            background: #fff8e1;
+            border: 1px solid #ffd54f;
+            color: #e65100;
+        }
+
+        .alert-success {
+            background: #f0f9ff;
+            border: 1px solid var(--secondary);
+            color: var(--primary);
+        }
+
+        /* رسپانسیو */
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 8px;
+            }
+            
+            .nav-link span {
+                display: none;
+            }
+            
+            .user-details {
+                display: none;
+            }
+
+            .troubleshooting-steps::before {
+                display: none;
+            }
+
+            .troubleshooting-steps {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .step {
+                flex-direction: row;
+                gap: 12px;
+                align-items: center;
+                width: 100%;
+            }
+
+            .step-label {
+                text-align: right;
+                flex: 1;
+            }
+
+            .category-tabs {
+                flex-direction: column;
+            }
+
+            .category-tab {
+                min-width: auto;
+            }
+
+            .reports-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            .action-buttons {
+                justify-content: stretch;
+            }
+
+            .btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 0 10px;
+            }
+            
+            .nav-container {
+                height: 50px;
+            }
+            
+            .logo-icon {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+            
+            .user-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 12px;
+            }
+            
+            .container {
+                padding: 15px 10px;
+            }
+            
+            .header-card {
+                padding: 15px;
+            }
+            
+            .page-title {
+                font-size: 18px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .section-title {
+                font-size: 16px;
+            }
+
+            .troubleshooting-container {
+                padding: 15px;
+            }
+
+            .popup-content {
+                padding: 15px;
+                margin: 10px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .machine-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* جلوگیری از زوم و انتخاب متن */
+        @media (hover: none) and (pointer: coarse) {
+            * {
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                -ms-user-select: none;
+                user-select: none;
+            }
+
+            input, textarea, select {
+                -webkit-user-select: text;
+                -moz-user-select: text;
+                -ms-user-select: text;
+                user-select: text;
+            }
+        }
+
+        /* مخفی کردن اسکرولبار در موبایل */
+        .container::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        .container::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 2px;
+        }
+
+        .container::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <!-- نویگیشن -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <img src="../../Logo.png" style="max-block-size:100% ;" >
+                </div>
+                <div class="logo-text">TPM PRO</div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>داشبورد</span>
+                </a>
+                <a href="RequestsScreen.html" class="nav-link">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>گزارشات دریافتی</span>
+                </a>
+                <!-- <a href="warehouse.html" class="nav-link">
+                    <i class="fas fa-warehouse"></i>
+                    <span>انبار</span>
+                </a> -->
+                <a href="troubleshooting.html" class="nav-link active" id="troubleshootingLink">
+                    <i class="fas fa-tools"></i>
+                    <span>عیب‌یابی</span>
+                </a>
+            </div>
+            
+            <div class="user-info">
+                <div class="user-details">
+                    <div class="user-name" id="userName">سرپرست (توسعه)</div>
+                    <div class="login-time" id="loginTime">در حال بارگذاری...</div>
+                </div>
+                <div class="user-avatar" id="userAvatar">S</div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوای اصلی -->
+    <div class="main-wrapper">
+        <div class="container" id="mainContainer">
+            <!-- هدر صفحه -->
+            <div class="header-card">
+                <h1 class="page-title">سیستم عیب‌یابی هوشمند استنتر</h1>
+                <p class="page-subtitle">عیب‌یابی تخصصی دستگاه استنتر آرتوس بر اساس بخش‌های مختلف</p>
+                <div class="login-info">
+                    <i class="fas fa-clock"></i>
+                    آخرین ورود: <span id="lastLoginTime">در حال بارگذاری...</span>
+                </div>
+            </div>
+
+            <!-- دستگاه‌ها -->
+            <div class="card">
+                <h2 class="section-title">
+                    <i class="fas fa-cogs"></i>
+                    دستگاه استنتر آرتوس
+                </h2>
+                
+                <div class="machines-grid">
+                    <!-- دستگاه استنتر -->
+                    <div class="machine-card">
+                        <div class="machine-header">
+                            <div>
+                                <div class="machine-name">دستگاه استنتر آرتوس</div>
+                                <div class="machine-type">سیستم تکمیل پارچه</div>
+                            </div>
+                            <div class="status-badge status-operational">عملیاتی</div>
+                        </div>
+                        
+                        <div class="machine-metrics">
+                            <div class="metric">
+                                <div class="metric-value" id="totalReports">0</div>
+                                <div class="metric-label">کل گزارشات</div>
+                            </div>
+                            <!-- <div class="metric">
+                                <div class="metric-value" id="pendingReports">0</div>
+                                <div class="metric-label">در انتظار</div>
+                            </div> -->
+                            <div class="metric">
+                                <div class="metric-value" id="totalReports">0</div>
+                                <div class="metric-label">ثبت شده</div>
+                            </div>
+                        </div>
+                        
+                        <div class="machine-actions">
+                            <button class="action-btn troubleshoot-btn" onclick="startTroubleshooting()">
+                                <i class="fas fa-search"></i>
+                                شروع عیب‌یابی
+                            </button>
+                            <button class="action-btn report-btn" onclick="showReportPopup()">
+                                <i class="fas fa-plus"></i>
+                                گزارش جدید
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بخش گزارشات -->
+            <!-- <div class="card reports-section">
+                <div class="reports-header">
+                    <h2 class="section-title">
+                        <i class="fas fa-clipboard-list"></i>
+                        گزارشات ثبت شده
+                    </h2>
+                    <button class="btn btn-primary" onclick="loadReports()">
+                        <i class="fas fa-sync-alt"></i>
+                        بروزرسانی
+                    </button>
+                </div>
+                
+                <div id="reportsContainer">
+                   - گزارشات به صورت داینامیک لود می‌شوند -->
+                    <!-- <div class="empty-state">
+                        <i class="fas fa-clipboard"></i>
+                        <p>هنوز گزارشی ثبت نشده است</p>
+                    </div>
+                </div>
+            </div> --> 
+
+            <!-- سیستم عیب‌یابی هوشمند -->
+            <div class="troubleshooting-container" id="troubleshootingSection" style="display: none;">
+                <h2 class="section-title">
+                    <i class="fas fa-wrench"></i>
+                    سیستم عیب‌یابی استنتر
+                </h2>
+                
+                <div class="troubleshooting-steps">
+                    <div class="step active" id="step1">
+                        <div class="step-number">۱</div>
+                        <div class="step-label">انتخاب بخش</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-number">۲</div>
+                        <div class="step-label">تشخیص مشکل</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-number">۳</div>
+                        <div class="step-label">راه حل‌ها</div>
+                    </div>
+                </div>
+
+                <!-- مرحله ۱: انتخاب بخش -->
+                <div class="step-content active" id="step1Content">
+                    <h3 class="section-title">
+                        <i class="fas fa-cogs"></i>
+                        بخش مورد نظر را انتخاب کنید
+                    </h3>
+                    <p id="selectedMachineInfo" class="machine-type" style="margin-bottom: 15px;">دستگاه انتخاب شده: دستگاه استنتر آرتوس</p>
+                    
+                    <div class="category-tabs">
+                        <div class="category-tab active" onclick="selectSection('ورودی')">
+                            <i class="fas fa-sign-in-alt"></i>
+                            قسمت ورودی (فولارد)
+                        </div>
+                        <div class="category-tab" onclick="selectSection('خشک کن')">
+                            <i class="fas fa-fire"></i>
+                            قسمت خشک کن (اتاقک‌ها)
+                        </div>
+                        <div class="category-tab" onclick="selectSection('انتهایی')">
+                            <i class="fas fa-sign-out-alt"></i>
+                            قسمت انتهایی (بچ)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مرحله ۲: تشخیص مشکل -->
+                <div class="step-content" id="step2Content">
+                    <h3 class="section-title">
+                        <i class="fas fa-search"></i>
+                        مشکل مشاهده شده را انتخاب کنید
+                    </h3>
+                    <p id="selectedSectionInfo" class="machine-type" style="margin-bottom: 15px;"></p>
+                    
+                    <div class="category-tabs" id="categoryTabs">
+                        <!-- دسته‌بندی‌ها به صورت داینامیک لود می‌شوند -->
+                    </div>
+                    
+                    <div class="faults-list" id="faultsList">
+                        <!-- مشکلات به صورت داینامیک لود می‌شوند -->
+                    </div>
+                </div>
+
+                <!-- مرحله ۳: راه حل‌ها -->
+                <div class="step-content" id="step3Content">
+                    <h3 class="section-title">
+                        <i class="fas fa-lightbulb"></i>
+                        راه حل‌های پیشنهادی
+                    </h3>
+                    <p id="selectedFaultInfo" class="machine-type" style="margin-bottom: 15px;"></p>
+                    
+                    <div class="solutions-container" id="solutionsContainer">
+                        <!-- راه حل‌ها به صورت داینامیک لود می‌شوند -->
+                    </div>
+                    
+                    
+                    
+                    <div class="alert alert-success">
+                        <i class="fas fa-info-circle"></i>
+                        این راه حل‌ها بر اساس گزارشات قبلی ثبت شده در سیستم پیشنهاد شده‌اند.
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="troubleshootingActions">
+                    <button class="btn btn-secondary" onclick="backToStep1()" id="backToStep1Btn" style="display: none;">
+                        <i class="fas fa-arrow-right"></i>
+                        بازگشت
+                    </button>
+                    <button class="btn btn-secondary" onclick="backToStep2()" id="backToStep2Btn" style="display: none;">
+                        <i class="fas fa-arrow-right"></i>
+                        بازگشت
+                    </button>
+                    <!-- <button class="btn btn-primary" onclick="saveNewReport()" id="saveReportBtn" style="display: none;">
+                        <i class="fas fa-save"></i>
+                        ثبت گزارش جدید
+                    </button> -->
+                    <button class="btn btn-secondary" onclick="resetTroubleshooting()" id="resetBtn" style="display: none;">
+                        <i class="fas fa-redo"></i>
+                        شروع مجدد
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- پاپاپ گزارش دستی -->
+    <div class="popup-overlay" id="reportPopup">
+        <div class="popup-content">
+            <div class="popup-header">
+                <h3 class="popup-title">ثبت گزارش عیب جدید</h3>
+                <button class="close-btn" onclick="closeReportPopup()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <form id="manualReportForm">
+                <div class="form-group">
+                    <label class="form-label">دستگاه:</label>
+                    <input type="text" class="form-input" value="دستگاه استنتر آرتوس" readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">بخش دستگاه:</label>
+                    <select class="form-select" id="manualSection" required>
+                        <option value="">انتخاب کنید</option>
+                        <option value="ورودی">قسمت ورودی (فولارد)</option>
+                        <option value="خشک کن">قسمت خشک کن (اتاقک‌ها)</option>
+                        <option value="انتهایی">قسمت انتهایی (بچ)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">نوع عیب:</label>
+                    <select class="form-select" id="manualType" required>
+                        <option value="">انتخاب کنید</option>
+                        <option value="برقی">برقی</option>
+                        <option value="مکانیکی">مکانیکی</option>
+                        <option value="پنوماتیک">پنوماتیک</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">عنوان عیب:</label>
+                    <input type="text" class="form-input" id="manualTitle" placeholder="مثال: دستگاه خاموش می‌شود" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">کد عیب (اختیاری):</label>
+                    <input type="text" class="form-input" id="manualCode" placeholder="مثال: STN-INPUT-001">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">شرح عیب:</label>
+                    <textarea class="form-textarea" id="manualDescription" placeholder="شرح کامل مشکل مشاهده شده" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">راه حل‌های اعمال شده:</label>
+                    <textarea class="form-textarea" id="manualSolutions" placeholder="هر راه حل را در یک خط بنویسید" required></textarea>
+                </div>
+                
+                <!-- <div class="form-group">
+                    <label class="form-label">قطعات مصرفی:</label>
+                    <textarea class="form-textarea" id="manualParts" placeholder="قطعات مصرفی مورد استفاده..."></textarea>
+                </div> -->
+                
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" onclick="closeReportPopup()">لغو</button>
+                    <button type="submit" class="submit-btn">ثبت گزارش</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="offlineAlert" style="display: none; position: fixed; top: 0; left: 0; right: 0; background: #e74c3c; color: white; text-align: center; padding: 10px; z-index: 10003; font-family: Vazirmatn;">
+        <i class="fas fa-wifi-slash"></i> حالت آفلاین - اتصال اینترنت برقرار نیست
+    </div>
+
+    <script>
+       // ==================== CUSTOM CONFIRM SYSTEM ====================
+delete window.confirm;
+
+window.confirm = function(message) {
+    return new Promise((resolve) => {
+        // ساخت overlay
+        const overlay = document.createElement('div');
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        `;
+        
+        // ساخت dialog
+        const dialog = document.createElement('div');
+        dialog.style.cssText = `
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            min-width: 300px;
+            max-width: 90%;
+            font-family: Vazirmatn, sans-serif;
+            border: 2px solid #2c3e50;
+        `;
+        
+        dialog.innerHTML = `
+            <div style="margin-bottom: 20px; font-size: 16px; color: #2c3e50; line-height: 1.5;">${message}</div>
+            <div style="display: flex; gap: 10px; justify-content: center;">
+                <button id="customConfirmYes" 
+                        style="padding: 10px 25px; background: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                    بله
+                </button>
+                <button id="customConfirmNo" 
+                        style="padding: 10px 25px; background: #e74c3c; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                    خیر
+                </button>
+            </div>
+        `;
+        
+        overlay.appendChild(dialog);
+        document.body.appendChild(overlay);
+        
+        // تابع بستن
+        const closeConfirm = function(result) {
+            if (document.body.contains(overlay)) {
+                document.body.removeChild(overlay);
+            }
+            resolve(result);
+        };
+        
+        // اضافه کردن event listener برای دکمه‌ها
+        document.getElementById('customConfirmYes').addEventListener('click', () => closeConfirm(true));
+        document.getElementById('customConfirmNo').addEventListener('click', () => closeConfirm(false));
+        
+        // با کلیک روی overlay هم بسته نشه (مثل confirm اصلی)
+        overlay.onclick = function(e) {
+            if (e.target === overlay) {
+                // کاری نکن - مثل confirm اصلی که با کلیک خارج بسته نمیشه
+            }
+        };
+    });
+};
+
+// ==================== اصلی کد ====================
+document.addEventListener('DOMContentLoaded', function() {
+    // پیکربندی سوپابیس
+    const SUPABASE_URL = 'https://kalykylvjqigqlaprlca.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImthbHlreWx2anFpZ3FsYXBybGNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjM1NjI1OTcsImV4cCI6MjA3OTEzODU5N30.S8YtogVrxkqYjkgfkGpy4_mS6mqaNxmsHjxnhyBPwEY';
+    
+    // ایجاد کلاینت سوپابیس
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // داده‌های عیب‌های استنتر (اکنون از سوپابیس خوانده می‌شود)
+    let stenterFaultsFromDB = {};
+    
+    let selectedMachine = null;
+    let selectedSection = null;
+    let selectedCategory = null;
+    let selectedFault = null;
+    
+    // تابع برای فرمت کردن تاریخ و زمان به فارسی
+    function formatPersianDateTime(date) {
+        const options = {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        };
+        return new Intl.DateTimeFormat('fa-IR', options).format(date);
+    }
+    
+    // تابع برای محاسبه زمان گذشته از ورود
+    function getTimeSinceLogin(loginTime) {
+        const now = new Date();
+        const diff = now - loginTime;
+        const minutes = Math.floor(diff / 60000);
+        const hours = Math.floor(minutes / 60);
+        
+        if (hours > 0) {
+            return `${hours} ساعت و ${minutes % 60} دقیقه قبل`;
+        } else {
+            return `${minutes} دقیقه قبل`;
+        }
+    }
+    
+    // تابع برای به روز رسانی زمان آنلاین
+    function updateOnlineTime() {
+        const loginTimeElement = document.getElementById('loginTime');
+        if (loginTimeElement && window.loginTime) {
+            loginTimeElement.textContent = getTimeSinceLogin(window.loginTime);
+        }
+    }
+    
+    // شروع عیب‌یابی
+    async function startTroubleshooting() {
+        selectedMachine = { name: 'دستگاه استنتر آرتوس' };
+        
+        // بارگذاری گزارشات از سوپابیس
+        await loadTroubleshootingData();
+        
+        // نمایش بخش عیب‌یابی
+        const troubleshootingSection = document.getElementById('troubleshootingSection');
+        if (troubleshootingSection) troubleshootingSection.style.display = 'block';
+        
+        // آپدیت مرحله ۱
+        const selectedMachineInfo = document.getElementById('selectedMachineInfo');
+        if (selectedMachineInfo) selectedMachineInfo.textContent = `دستگاه انتخاب شده: ${selectedMachine.name}`;
+        
+        // اسکرول به بخش عیب‌یابی
+        if (troubleshootingSection) {
+            troubleshootingSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+    
+    // بارگذاری داده‌های عیب‌یابی از سوپابیس
+    async function loadTroubleshootingData() {
+        try {
+            const { data, error } = await supabase
+                .from('defect_reports')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            if (error) throw error;
+            
+            // تبدیل گزارشات به ساختار مورد نیاز برای عیب‌یابی
+            stenterFaultsFromDB = transformReportsToFaults(data || []);
+            console.log('داده‌های عیب‌یابی بارگذاری شد:', stenterFaultsFromDB);
+            
+        } catch (error) {
+            console.error('خطا در بارگذاری داده‌های عیب‌یابی:', error);
+            // در صورت خطا، از داده‌های پیش‌فرض استفاده می‌کنیم
+            stenterFaultsFromDB = {};
+        }
+    }
+    
+    // تبدیل گزارشات به ساختار عیب‌ها
+    function transformReportsToFaults(reports) {
+        const faults = {
+            "ورودی": { "برقی": [], "مکانیکی": [], "پنوماتیک": [] },
+            "خشک کن": { "برقی": [], "مکانیکی": [], "پنوماتیک": [] },
+            "انتهایی": { "برقی": [], "مکانیکی": [], "پنوماتیک": [] }
+        };
+        
+        reports.forEach(report => {
+            const section = report.machine_section;
+            const type = report.defect_type;
+            
+            if (section && type && faults[section] && faults[section][type]) {
+                const fault = {
+                    id: report.id,
+                    title: report.defect_title,
+                    code: report.defect_code || 'بدون کد',
+                    description: report.defect_description || 'بدون شرح',
+                    solutions: Array.isArray(report.solutions) ? report.solutions : 
+                              (typeof report.solutions === 'string' ? [report.solutions] : ['بدون راه‌حل ثبت شده']),
+                    category: type === 'برقی' ? 'electrical' : 
+                             type === 'مکانیکی' ? 'mechanical' : 'pneumatic',
+                    reported_by: report.reported_by,
+                    report_date: new Date(report.created_at).toLocaleDateString('fa-IR'),
+                    parts_used: report.report_notes || ''
+                };
+                
+                faults[section][type].push(fault);
+            }
+        });
+        
+        return faults;
+    }
+    
+    // انتخاب بخش دستگاه
+    function selectSection(section) {
+        selectedSection = section;
+        
+        // بررسی آیا بخش انتخاب شده داده دارد
+        const sectionHasData = stenterFaultsFromDB[section] && 
+            Object.values(stenterFaultsFromDB[section]).some(arr => arr.length > 0);
+        
+        if (!sectionHasData) {
+            alert(`❌ هیچ گزارشی برای بخش "${section}" ثبت نشده است.\nلطفاً ابتدا یک گزارش برای این بخش ثبت کنید.`);
+            return;
+        }
+        
+        // آپدیت مرحله
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step1Content = document.getElementById('step1Content');
+        const step2Content = document.getElementById('step2Content');
+        
+        if (step1) step1.classList.remove('active');
+        if (step2) step2.classList.add('active');
+        if (step1Content) step1Content.classList.remove('active');
+        if (step2Content) step2Content.classList.add('active');
+        
+        const selectedSectionInfo = document.getElementById('selectedSectionInfo');
+        if (selectedSectionInfo) {
+            selectedSectionInfo.textContent = `بخش: ${section} | دستگاه: ${selectedMachine.name}`;
+        }
+        
+        // لود دسته‌بندی‌ها
+        loadCategories(section);
+        
+        // نمایش دکمه‌ها
+        const backToStep1Btn = document.getElementById('backToStep1Btn');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        
+        if (backToStep1Btn) backToStep1Btn.style.display = 'flex';
+        if (saveReportBtn) saveReportBtn.style.display = 'none';
+    }
+    
+    // لود دسته‌بندی‌ها
+    function loadCategories(section) {
+        const categoryTabs = document.getElementById('categoryTabs');
+        if (!categoryTabs) return;
+        
+        categoryTabs.innerHTML = '';
+        
+        const categories = Object.keys(stenterFaultsFromDB[section] || {});
+        
+        // فقط دسته‌بندی‌هایی که داده دارند را نمایش می‌دهیم
+        const availableCategories = categories.filter(category => 
+            stenterFaultsFromDB[section][category] && 
+            stenterFaultsFromDB[section][category].length > 0
+        );
+        
+        if (availableCategories.length === 0) {
+            categoryTabs.innerHTML = `
+                <div class="alert alert-warning" style="width: 100%;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    هیچ گزارشی برای این بخش ثبت نشده است.
+                </div>
+            `;
+            return;
+        }
+        
+        let firstCategory = null;
+        
+        availableCategories.forEach(category => {
+            if (!firstCategory) firstCategory = category;
+            
+            const tab = document.createElement('div');
+            tab.className = `category-tab ${category === 'برقی' ? 'electrical' : category === 'مکانیکی' ? 'mechanical' : 'pneumatic'}`;
+            tab.onclick = () => selectCategory(category);
+            
+            let icon = 'fas fa-bolt';
+            if (category === 'مکانیکی') icon = 'fas fa-cog';
+            if (category === 'پنوماتیک') icon = 'fas fa-wind';
+            
+            // شمارش تعداد مشکلات در این دسته
+            const count = stenterFaultsFromDB[section][category].length;
+            
+            tab.innerHTML = `
+                <i class="${icon}"></i>
+                ${category}
+                <span style="font-size: 11px; background: rgba(0,0,0,0.1); padding: 2px 6px; border-radius: 10px;">${count}</span>
+            `;
+            
+            categoryTabs.appendChild(tab);
+        });
+        
+        // لود اولین دسته‌بندی به صورت پیش‌فرض
+        if (firstCategory) {
+            selectCategory(firstCategory);
+        }
+    }
+    
+    // انتخاب دسته‌بندی
+    function selectCategory(category) {
+        selectedCategory = category;
+        
+        // آپدیت تب‌های فعال
+        const categoryTabs = document.querySelectorAll('#categoryTabs .category-tab');
+        categoryTabs.forEach(tab => {
+            tab.classList.remove('active');
+        });
+        
+        // فعال کردن تب انتخاب شده
+        categoryTabs.forEach(tab => {
+            if (tab.textContent.includes(category)) {
+                tab.classList.add('active');
+            }
+        });
+        
+        // لود مشکلات
+        loadFaults(selectedSection, category);
+    }
+    
+    // لود مشکلات
+    function loadFaults(section, category) {
+        const faultsList = document.getElementById('faultsList');
+        if (!faultsList) return;
+        
+        faultsList.innerHTML = '';
+        
+        const faults = stenterFaultsFromDB[section]?.[category] || [];
+        
+        if (faults.length === 0) {
+            faultsList.innerHTML = `
+                <div class="empty-state" style="padding: 20px;">
+                    <i class="fas fa-search"></i>
+                    <p>مشکلی برای این دسته‌بندی ثبت نشده است</p>
+                </div>
+            `;
+            return;
+        }
+        
+        faults.forEach(fault => {
+            const faultCard = document.createElement('div');
+            faultCard.className = 'fault-card';
+            faultCard.onclick = () => selectFault(fault);
+            
+            const categoryClass = `category-${fault.category}`;
+            const categoryText = fault.category === 'electrical' ? 'برقی' : 
+                               fault.category === 'mechanical' ? 'مکانیکی' : 'پنوماتیک';
+            
+            faultCard.innerHTML = `
+                <div class="fault-header">
+                    <div class="fault-title">${fault.title}</div>
+                    <div class="fault-category ${categoryClass}">
+                        ${categoryText}
+                    </div>
+                </div>
+                <div class="fault-code">${fault.code} | گزارش‌دهنده: ${fault.reported_by}</div>
+                <div class="fault-description">${fault.description}</div>
+                <div style="margin-top: 8px; font-size: 11px; color: var(--gray);">
+                    <i class="fas fa-calendar"></i> تاریخ گزارش: ${fault.report_date}
+                </div>
+            `;
+            
+            faultsList.appendChild(faultCard);
+        });
+    }
+    
+    // انتخاب مشکل
+    function selectFault(fault) {
+        selectedFault = fault;
+        
+        // آپدیت مرحله
+        const step2 = document.getElementById('step2');
+        const step3 = document.getElementById('step3');
+        const step2Content = document.getElementById('step2Content');
+        const step3Content = document.getElementById('step3Content');
+        
+        if (step2) step2.classList.remove('active');
+        if (step3) step3.classList.add('active');
+        if (step2Content) step2Content.classList.remove('active');
+        if (step3Content) step3Content.classList.add('active');
+        
+        // نمایش اطلاعات مشکل انتخاب شده
+        const selectedFaultInfo = document.getElementById('selectedFaultInfo');
+        if (selectedFaultInfo) {
+            selectedFaultInfo.textContent = 
+                `مشکل: ${fault.title} | بخش: ${selectedSection} | دسته: ${selectedCategory}`;
+        }
+        
+        // لود راه حل‌ها
+        loadSolutions(fault);
+        
+        // نمایش دکمه‌ها
+        const backToStep1Btn = document.getElementById('backToStep1Btn');
+        const backToStep2Btn = document.getElementById('backToStep2Btn');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        if (backToStep1Btn) backToStep1Btn.style.display = 'none';
+        if (backToStep2Btn) backToStep2Btn.style.display = 'flex';
+        if (saveReportBtn) saveReportBtn.style.display = 'flex';
+        if (resetBtn) resetBtn.style.display = 'flex';
+    }
+    
+    // لود راه حل‌ها
+    function loadSolutions(fault) {
+        const solutionsContainer = document.getElementById('solutionsContainer');
+        if (!solutionsContainer) return;
+        
+        solutionsContainer.innerHTML = '';
+        
+        // نمایش راه حل‌ها
+        if (fault.solutions && fault.solutions.length > 0) {
+            fault.solutions.forEach((solution, index) => {
+                if (solution && solution.trim() !== '') {
+                    const solutionItem = document.createElement('div');
+                    solutionItem.className = 'solution-item';
+                    
+                    solutionItem.innerHTML = `
+                        <div class="solution-number">${index + 1}</div>
+                        <div class="solution-text">${solution}</div>
+                    `;
+                    
+                    solutionsContainer.appendChild(solutionItem);
+                }
+            });
+        } else {
+            solutionsContainer.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    هیچ راه‌حلی برای این مشکل ثبت نشده است.
+                </div>
+            `;
+        }
+        
+        // نمایش اطلاعات گزارش‌دهنده
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'alert alert-success';
+        infoDiv.style.marginTop = '15px';
+        infoDiv.innerHTML = `
+            <i class="fas fa-user"></i>
+            <div>
+                <strong>اطلاعات گزارش:</strong><br>
+                گزارش‌دهنده: ${fault.reported_by}<br>
+                تاریخ گزارش: ${fault.report_date}
+            </div>
+        `;
+        solutionsContainer.appendChild(infoDiv);
+    }
+    
+    // ثبت گزارش جدید بر اساس راه حل‌های مشاهده شده
+    async function saveNewReport() {
+        if (!selectedMachine || !selectedSection || !selectedCategory || !selectedFault) {
+            alert('لطفاً مراحل عیب‌یابی را کامل کنید');
+            return;
+        }
+        
+        const reportParts = document.getElementById('reportParts');
+        const partsValue = reportParts ? reportParts.value : '';
+        
+        const userName = document.getElementById('userName');
+        const user = userName ? userName.textContent : 'سرپرست';
+        
+        // درخواست عنوان جدید برای گزارش
+        const newTitle = prompt('عنوان جدید برای گزارش خود وارد کنید:', selectedFault.title);
+        if (!newTitle || newTitle.trim() === '') {
+            alert('لطفاً عنوان گزارش را وارد کنید');
+            return;
+        }
+        
+        try {
+            const reportData = {
+                machine_name: selectedMachine.name,
+                machine_section: selectedSection,
+                defect_type: selectedCategory,
+                defect_code: selectedFault.code,
+                defect_title: newTitle,
+                defect_description: selectedFault.description,
+                solutions: selectedFault.solutions,
+                reported_by: user,
+                report_notes: partsValue,
+                status: 'pending',
+                created_at: new Date().toISOString()
+            };
+            
+            const { data, error } = await supabase
+                .from('defect_reports')
+                .insert([reportData])
+                .select();
+            
+            if (error) throw error;
+            
+            alert('✅ گزارش جدید با موفقیت ثبت شد!');
+            resetTroubleshooting();
+            loadReports();
+            updateReportStats();
+            
+        } catch (error) {
+            console.error('خطا در ثبت گزارش:', error);
+            alert('❌ خطا در ثبت گزارش: ' + error.message);
+        }
+    }
+    
+    // بازگشت به مرحله ۱
+    function backToStep1() {
+        const step2 = document.getElementById('step2');
+        const step1 = document.getElementById('step1');
+        const step2Content = document.getElementById('step2Content');
+        const step1Content = document.getElementById('step1Content');
+        
+        if (step2) step2.classList.remove('active');
+        if (step1) step1.classList.add('active');
+        if (step2Content) step2Content.classList.remove('active');
+        if (step1Content) step1Content.classList.add('active');
+        
+        const backToStep1Btn = document.getElementById('backToStep1Btn');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        
+        if (backToStep1Btn) backToStep1Btn.style.display = 'none';
+        if (saveReportBtn) saveReportBtn.style.display = 'none';
+    }
+    
+    // بازگشت به مرحله ۲
+    function backToStep2() {
+        const step3 = document.getElementById('step3');
+        const step2 = document.getElementById('step2');
+        const step3Content = document.getElementById('step3Content');
+        const step2Content = document.getElementById('step2Content');
+        
+        if (step3) step3.classList.remove('active');
+        if (step2) step2.classList.add('active');
+        if (step3Content) step3Content.classList.remove('active');
+        if (step2Content) step2Content.classList.add('active');
+        
+        const backToStep2Btn = document.getElementById('backToStep2Btn');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const backToStep1Btn = document.getElementById('backToStep1Btn');
+        
+        if (backToStep2Btn) backToStep2Btn.style.display = 'none';
+        if (saveReportBtn) saveReportBtn.style.display = 'none';
+        if (resetBtn) resetBtn.style.display = 'none';
+        if (backToStep1Btn) backToStep1Btn.style.display = 'flex';
+    }
+    
+    // شروع مجدد
+    function resetTroubleshooting() {
+        selectedMachine = null;
+        selectedSection = null;
+        selectedCategory = null;
+        selectedFault = null;
+        
+        const step3 = document.getElementById('step3');
+        const step2 = document.getElementById('step2');
+        const step1 = document.getElementById('step1');
+        const step3Content = document.getElementById('step3Content');
+        const step2Content = document.getElementById('step2Content');
+        const step1Content = document.getElementById('step1Content');
+        
+        if (step3) step3.classList.remove('active');
+        if (step2) step2.classList.remove('active');
+        if (step1) step1.classList.add('active');
+        if (step3Content) step3Content.classList.remove('active');
+        if (step2Content) step2Content.classList.remove('active');
+        if (step1Content) step1Content.classList.add('active');
+        
+        const troubleshootingSection = document.getElementById('troubleshootingSection');
+        const backToStep1Btn = document.getElementById('backToStep1Btn');
+        const backToStep2Btn = document.getElementById('backToStep2Btn');
+        const saveReportBtn = document.getElementById('saveReportBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        if (troubleshootingSection) troubleshootingSection.style.display = 'none';
+        if (backToStep1Btn) backToStep1Btn.style.display = 'none';
+        if (backToStep2Btn) backToStep2Btn.style.display = 'none';
+        if (saveReportBtn) saveReportBtn.style.display = 'none';
+        if (resetBtn) resetBtn.style.display = 'none';
+        
+        const reportParts = document.getElementById('reportParts');
+        if (reportParts) reportParts.value = '';
+    }
+    
+    // ثبت گزارش دستی
+    async function saveManualReport() {
+        const form = document.getElementById('manualReportForm');
+        const userName = document.getElementById('userName');
+        const user = userName ? userName.textContent : 'سرپرست';
+        
+        const manualSection = document.getElementById('manualSection');
+        const manualType = document.getElementById('manualType');
+        const manualCode = document.getElementById('manualCode');
+        const manualTitle = document.getElementById('manualTitle');
+        const manualDescription = document.getElementById('manualDescription');
+        const manualSolutions = document.getElementById('manualSolutions');
+        
+        if (!manualSection || !manualType || !manualTitle || !manualDescription || !manualSolutions) {
+            alert('خطا در فرم گزارش');
+            return;
+        }
+        
+        const reportData = {
+            machine_name: 'دستگاه استنتر آرتوس',
+            machine_section: manualSection.value,
+            defect_type: manualType.value,
+            defect_code: manualCode.value || null,
+            defect_title: manualTitle.value,
+            defect_description: manualDescription.value,
+            solutions: manualSolutions.value.split('\n').filter(line => line.trim()),
+            reported_by: user,
+            status: 'pending',
+            created_at: new Date().toISOString()
+        };
+        
+        try {
+            const { data, error } = await supabase
+                .from('defect_reports')
+                .insert([reportData])
+                .select();
+            
+            if (error) throw error;
+            
+            alert('✅ گزارش  با موفقیت ثبت شد!');
+            closeReportPopup();
+            if (form) form.reset();
+            loadReports();
+            updateReportStats();
+            
+        } catch (error) {
+            console.error('خطا در ثبت گزارش دستی:', error);
+            alert('❌ خطا در ثبت گزارش: ' + error.message);
+        }
+    }
+    
+    // بارگذاری گزارشات
+    async function loadReports() {
+        try {
+            const { data, error } = await supabase
+                .from('defect_reports')
+                .select('*')
+                .order('created_at', { ascending: false });
+            
+            if (error) throw error;
+            
+            displayReports(data || []);
+            
+        } catch (error) {
+            console.error('خطا در بارگذاری گزارشات:', error);
+            const reportsContainer = document.getElementById('reportsContainer');
+            if (reportsContainer) {
+                reportsContainer.innerHTML = `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        خطا در بارگذاری گزارشات: ${error.message}
+                    </div>
+                `;
+            }
+        }
+    }
+    
+    // نمایش گزارشات
+    function displayReports(reports) {
+        const container = document.getElementById('reportsContainer');
+        if (!container) return;
+        
+        if (!reports || reports.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-clipboard"></i>
+                    <p>هنوز گزارشی ثبت نشده است</p>
+                    <button class="btn btn-primary" onclick="showReportPopup()" style="margin-top: 10px;">
+                        <i class="fas fa-plus"></i>
+                        اولین گزارش را ثبت کنید
+                    </button>
+                </div>
+            `;
+            return;
+        }
+        
+        let html = `
+            <table class="reports-table">
+                <thead>
+                    <tr>
+                        <th>تاریخ</th>
+                        <th>بخش</th>
+                        <th>نوع عیب</th>
+                        <th>عنوان</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        reports.forEach(report => {
+            const date = new Date(report.created_at).toLocaleDateString('fa-IR');
+            const statusBadge = getStatusBadge(report.status);
+            const typeBadge = getTypeBadge(report.defect_type);
+            
+            html += `
+                <tr>
+                    <td>${date}</td>
+                    <td>${report.machine_section}</td>
+                    <td>${typeBadge}</td>
+                    <td>
+                        <strong>${report.defect_title}</strong><br>
+                        <small>${report.reported_by}</small>
+                    </td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteReport('${report.id}')">
+                            <i class="fas fa-trash"></i>
+                            حذف
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        html += `
+                </tbody>
+            </table>
+        `;
+        
+        container.innerHTML = html;
+    }
+    
+    // حذف گزارش
+    async function deleteReport(id) {
+        if (!confirm('آیا از حذف این گزارش مطمئن هستید؟')) return;
+        
+        try {
+            const { error } = await supabase
+                .from('defect_reports')
+                .delete()
+                .eq('id', id);
+            
+            if (error) throw error;
+            
+            alert('✅ گزارش با موفقیت حذف شد!');
+            loadReports();
+            updateReportStats();
+            
+        } catch (error) {
+            console.error('خطا در حذف گزارش:', error);
+            alert('❌ خطا در حذف گزارش: ' + error.message);
+        }
+    }
+    
+    // بروزرسانی آمار گزارشات
+    async function updateReportStats() {
+        try {
+            const { data, error } = await supabase
+                .from('defect_reports')
+                .select('status');
+            
+            if (error) throw error;
+            
+            const reports = data || [];
+            const total = reports.length;
+            const pending = reports.filter(r => r.status === 'pending').length;
+            const resolved = reports.filter(r => r.status === 'resolved').length;
+            
+            const totalReportsElement = document.getElementById('totalReports');
+            const pendingReportsElement = document.getElementById('pendingReports');
+            const resolvedReportsElement = document.getElementById('resolvedReports');
+            
+            if (totalReportsElement) totalReportsElement.textContent = total;
+            if (pendingReportsElement) pendingReportsElement.textContent = pending;
+            if (resolvedReportsElement) resolvedReportsElement.textContent = resolved;
+            
+        } catch (error) {
+            console.error('خطا در بروزرسانی آمار:', error);
+        }
+    }
+    
+    // helper functions
+    function getStatusBadge(status) {
+        const badges = {
+            'pending': '<span class="status-badge status-maintenance">در انتظار</span>',
+            'in_progress': '<span class="status-badge status-maintenance">در حال بررسی</span>',
+            'resolved': '<span class="status-badge status-operational">حل شده</span>',
+            'closed': '<span class="status-badge status-down">بسته شده</span>'
+        };
+        return badges[status] || badges.pending;
+    }
+    
+    function getTypeBadge(type) {
+        const badges = {
+            'برقی': '<span class="issue-type-badge electrical-badge">برقی</span>',
+            'مکانیکی': '<span class="issue-type-badge technical-badge">مکانیکی</span>',
+            'پنوماتیک': '<span class="issue-type-badge combined-badge">پنوماتیک</span>'
+        };
+        return badges[type] || '<span class="issue-type-badge">سایر</span>';
+    }
+    
+    // نمایش پاپاپ گزارش دستی
+    function showReportPopup() {
+        const reportPopup = document.getElementById('reportPopup');
+        if (reportPopup) reportPopup.style.display = 'flex';
+    }
+    
+    // بستن پاپاپ گزارش دستی
+    function closeReportPopup() {
+        const reportPopup = document.getElementById('reportPopup');
+        const manualReportForm = document.getElementById('manualReportForm');
+        
+        if (reportPopup) reportPopup.style.display = 'none';
+        if (manualReportForm) manualReportForm.reset();
+    }
+    
+    // ==================== راه‌اندازی اولیه ====================
+    
+    console.log('🚀 صفحه لود شد');
+    
+    // مدیریت زمان ورود کاربر
+    const now = new Date();
+    window.loginTime = now;
+    
+    // نمایش زمان ورود
+    const loginTimeElement = document.getElementById('loginTime');
+    const lastLoginTimeElement = document.getElementById('lastLoginTime');
+    
+    if (loginTimeElement) {
+        loginTimeElement.textContent = formatPersianDateTime(now);
+    }
+    
+    if (lastLoginTimeElement) {
+        lastLoginTimeElement.textContent = formatPersianDateTime(now);
+    }
+    
+    // لود گزارشات
+    loadReports();
+    updateReportStats();
+    
+    // تنظیم فرم گزارش دستی
+    const manualReportForm = document.getElementById('manualReportForm');
+    if (manualReportForm) {
+        manualReportForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            saveManualReport();
+        });
+    }
+    
+    // به روز رسانی زمان آنلاین هر دقیقه
+    setInterval(updateOnlineTime, 60000);
+    
+    // ==================== قرار دادن توابع در scope سراسری ====================
+    
+    window.startTroubleshooting = startTroubleshooting;
+    window.selectSection = selectSection;
+    window.saveNewReport = saveNewReport;
+    window.backToStep1 = backToStep1;
+    window.backToStep2 = backToStep2;
+    window.resetTroubleshooting = resetTroubleshooting;
+    window.saveManualReport = saveManualReport;
+    window.deleteReport = deleteReport;
+    window.showReportPopup = showReportPopup;
+    window.closeReportPopup = closeReportPopup;
+    window.loadReports = loadReports;
+    window.updateReportStats = updateReportStats;
+    window.formatPersianDateTime = formatPersianDateTime;
+    window.getTimeSinceLogin = getTimeSinceLogin;
+    window.updateOnlineTime = updateOnlineTime;
+    
+    console.log('✅ تمام توابع در scope سراسری قرار گرفتند');
+});
+
+// مدیریت آفلاین
+window.addEventListener('online', function() {
+    const offlineAlert = document.getElementById('offlineAlert');
+    if (offlineAlert) offlineAlert.style.display = 'none';
+    if (window.loadReports) loadReports(); // بارگذاری مجدد گزارشات هنگام آنلاین شدن
+});
+
+window.addEventListener('offline', function() {
+    const offlineAlert = document.getElementById('offlineAlert');
+    if (offlineAlert) offlineAlert.style.display = 'block';
+});
+
+if (!navigator.onLine) {
+    const offlineAlert = document.getElementById('offlineAlert');
+    if (offlineAlert) offlineAlert.style.display = 'block';
+}
+
+// سرویس ورکر
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('../sw.js');
+    });
+}
+    </script>
+</body>
+</html>

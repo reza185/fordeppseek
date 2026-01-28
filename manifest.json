@@ -1,0 +1,73 @@
+
+{
+  "name": "TPM PRO - میهن چاپ",
+  "short_name": "TPM",
+  "description": "سیستم هوشمند مدیریت تعمیرات و نگهداری - میهن چاپ سپاهان",
+  "start_url": "/nasjpour/?source=pwa&utm_source=pwa",
+  "scope": "/nasjpour/",
+  "theme_color": "#142d4b",
+  "background_color": "#142d4b",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "categories": ["business", "productivity"],
+  "lang": "fa",
+  "dir": "rtl",
+  "prefer_related_applications": false,
+  "id": "/nasjpour/?v=1.1.1",  
+  
+  "version": "1.1.1",
+  "ios": {
+    "precomposed": true,
+    "apple-mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-status-bar-style": "black-translucent"
+  },
+  "launch_handler": {
+    "client_mode": "navigate-new"
+  },
+  
+  "icons": [
+    {
+      "src": "/nasjpour/icons/icon-72x72.png",
+      "sizes": "72x72",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/icon-96x96.png",
+      "sizes": "96x96",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/icon-128x128.png",
+      "sizes": "128x128",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/icon-152x152.png",
+      "sizes": "152x152",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/nasjpour/icons/apple-icon-180x180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
